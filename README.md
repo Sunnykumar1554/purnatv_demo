@@ -44,6 +44,8 @@ Every image goes through **`src/lib/images.ts`**. Each entry has its Figma node 
 
 The islands are the Figma renders with their flat backgrounds removed (`public/img/monolith/island-*.webp`, transparent WebP), so each one floats over its section as an image layer, not a 3D model. `src/designs/monolith/Island.tsx` adds the depth: a soft contact shadow that breathes with the bob, a drop shadow that follows the outline, and a slight tilt toward the mouse on desktop.
 
+The Monolith also scrolls through clouds (`src/designs/monolith/Clouds.tsx`, images in `public/img/monolith/clouds/`, rendered once in Chrome with an SVG fractal-noise filter). In the hero, near clouds part from the centre on load and rush outward past the camera as you scroll, while a far bank behind the island lags behind. A cloud bank sits on the seam between the sky hero and the navy "Two views" section, so scrolling drops you through it. More clouds rise into the closing "Book a visit" section. Text always sits above the clouds. With reduced motion turned on, the clouds stay still.
+
 Keep the "Artist's impression" captions until the renders are final.
 
 ## Copy

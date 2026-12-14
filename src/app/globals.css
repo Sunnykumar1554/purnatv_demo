@@ -167,6 +167,7 @@ html.js-motion [data-reveal] {
   0% { transform: scale(0.82); opacity: 0.6; }
   100% { transform: scale(1); opacity: 1; }
 }
+@keyframes cloud-float { 0% { transform: translate3d(-1.5%, 0, 0); } 100% { transform: translate3d(1.5%, -2%, 0); } }
 @keyframes drift {
   from { transform: translateX(-10%); }
   to { transform: translateX(110%); }

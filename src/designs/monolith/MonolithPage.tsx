@@ -13,6 +13,7 @@ import { ArrowRight, CloseIcon } from "@/components/ui/icons";
 import { HeaderShell, MobileMenu, sectionLinks } from "@/components/ui/header";
 import { useVisit } from "@/components/ui/VisitDialog";
 import Island from "./Island";
+import { Cloud, CloudSeam, ClosingClouds } from "./Clouds";
 
 /** Outlined Cinzel word whose letters draw their strokes (stroke-dasharray), staggered by letter. */
 function OutlineWord({ text, className = "", stroke = "var(--monolith-navy)", on = "load", scrub = false, width = 1440 }: { text: string; className?: string; stroke?: string; on?: "load" | "scroll"; scrub?: boolean; width?: number }) {
@@ -69,7 +70,7 @@ function Header() {
 /** D5 / Floating chip: glass chip swinging in from rotateY ±60° to ±22°, floating out of phase. */
 function Chip({ side, value, label, className }: { side: -1 | 1; value: string; label: string; className: string }) {
   return (
-    <div className={`mh-chip-wrap absolute [perspective:900px] ${className}`} data-side={side}>
+    <div className={`mh-chip-wrap absolute z-20 [perspective:900px] ${className}`} data-side={side}>
       <div className="mh-chip" style={{ transform: `rotateY(${side * 22}deg)` }}>
         <div
           className="flex w-[220px] tablet:w-[320px] flex-col gap-2 rounded-2xl border border-white/60 bg-white/35 p-5 tablet:p-6 text-monolith-navy shadow-lg backdrop-blur-[18px]"
@@ -101,6 +102,16 @@ function Hero() {
       gsap.to(q(".mh-word"), { yPercent: p.word, ease: "none", scrollTrigger: st });
       gsap.to(q(".mh-islandmove"), { yPercent: p.island, ease: "none", scrollTrigger: st });
       gsap.to(q(".mh-chip-wrap"), { yPercent: p.chips, ease: "none", scrollTrigger: st });
+      // clouds: on load the near ones part from the centre; on scroll they rush past the camera
+      // (outward, up, bigger, fading) while the far bank behind the island lags behind.
+      ([[".mh-cloud-l", -1], [".mh-cloud-r", 1], [".mh-cloud-base", 0]] as const).forEach(([sel, side]) => {
+        gsap.fromTo(q(`${sel} .cloud-in`), { xPercent: -side * 18, opacity: 0, scale: 1.08 }, { xPercent: 0, opacity: 1, scale: 1, duration: 2.2, ease: "power2.out", delay: 0.1 });
+      });
+      gsap.fromTo(q(".mh-cloud-far .cloud-in"), { opacity: 0 }, { opacity: 1, duration: 2, ease: "power1.out" });
+      gsap.to(q(".mh-cloud-far"), { yPercent: 40, ease: "none", scrollTrigger: st });
+      gsap.to(q(".mh-cloud-l"), { xPercent: -45, yPercent: -60, scale: 1.9, opacity: 0, ease: "power1.in", scrollTrigger: st });
+      gsap.to(q(".mh-cloud-r"), { xPercent: 45, yPercent: -70, scale: 2.1, opacity: 0, ease: "power1.in", scrollTrigger: st });
+      gsap.to(q(".mh-cloud-base"), { yPercent: -45, scale: 1.5, ease: "none", scrollTrigger: st });
     },
     { scope: root },
   );
@@ -116,33 +127,35 @@ function Hero() {
   };
   return (
     <section ref={root} id="top" onPointerMove={onMove} className="relative overflow-hidden bg-monolith-sky" style={{ background: "linear-gradient(180deg, #c6e0f0 0%, #e5f1f8 70%, #f3eee4 100%)" }}>
-      {/* drifting cloud wisps (R5: very slow, opacity .3) */}
-      {[18, 46, 70].map((top, i) => (
-        <div key={top} aria-hidden className="pointer-events-none absolute left-0 h-24 w-[40vw] rounded-full bg-white opacity-30 blur-2xl" style={{ top: `${top}%`, animation: `drift ${60 + i * 18}s linear ${-i * 20}s infinite` }} />
-      ))}
+      {/* far cloud bank, behind the island */}
+      <Cloud k="bank1" priority fade className="mh-cloud-far left-[-30vw] top-[150px] w-[160vw] desktop:left-[-5vw] desktop:top-[90px] desktop:w-[110vw]" opacity={0.7} float={3} />
       <div className="relative mx-auto min-h-[805px] tablet:min-h-[1067px] desktop:min-h-[1000px] max-w-[1440px]">
-        <p className="mh-copy absolute left-5 tablet:left-10 desktop:left-20 top-[92px] desktop:top-[118px] eyebrow text-monolith-navy"><span>01 — Sukham Wellness Village · Dehradun</span></p>
+        <p className="mh-copy absolute z-20 left-5 tablet:left-10 desktop:left-20 top-[92px] desktop:top-[118px] eyebrow text-monolith-navy"><span>01 — Sukham Wellness Village · Dehradun</span></p>
         {/* island sits behind the outlined word, so the outline crosses it */}
         <div className="mh-islandmove absolute left-1/2 top-[150px] tablet:top-[140px] desktop:top-[110px] w-[min(860px,110vw)] -translate-x-1/2 aspect-square">
           <div className="mh-island h-full w-full">
             <Island variant="villa" priority className="h-full w-full" />
           </div>
         </div>
-        <div className="mh-word pointer-events-none absolute inset-x-0 top-[170px] tablet:top-[200px] desktop:top-[150px] px-2">
+        {/* small screens: the island's base fades into the page so the headline reads; clouds drift over it */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#f3eee4] via-[#f3eee4]/90 to-transparent desktop:hidden" />
+        {/* near clouds, in front of the island but under the word, chips and copy */}
+        <Cloud k="bank2" fade className="mh-cloud-base left-[-40vw] top-[470px] w-[180vw] tablet:top-[700px] desktop:left-[calc(50%-750px)] desktop:top-[640px] desktop:w-[1500px]" float={8} />
+        <Cloud k="puff1" className="mh-cloud-l left-[-30vw] top-[300px] w-[80vw] tablet:top-[480px] desktop:left-[-120px] desktop:top-[380px] desktop:w-[560px]" float={5} />
+        <Cloud k="puff2" className="mh-cloud-r right-[-30vw] top-[220px] w-[78vw] tablet:top-[400px] desktop:right-[-140px] desktop:top-[260px] desktop:w-[540px]" flip float={10} />
+        <div className="mh-word pointer-events-none absolute z-20 inset-x-0 top-[170px] tablet:top-[200px] desktop:top-[150px] px-2">
           <OutlineWord text="PURNATV" className="w-full" />
         </div>
         <Chip side={-1} value="Lifetime" label="Sukham premium membership" className="left-3 top-[278px] tablet:left-10 tablet:top-[520px] desktop:left-[140px] desktop:top-[440px]" />
         <Chip side={1} value="~15 km" label="From Dehradun city" className="right-3 top-[372px] tablet:right-10 tablet:top-[600px] desktop:right-[100px] desktop:top-[490px]" />
-        {/* small screens: the island's base fades into the page so the headline reads */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#f3eee4] via-[#f3eee4]/90 to-transparent desktop:hidden" />
-        <div className="absolute inset-x-0 bottom-10 desktop:bottom-20 grid gap-6 px-5 tablet:px-10 desktop:grid-cols-[520px_1fr] desktop:items-end desktop:px-20">
+        <div className="absolute z-20 inset-x-0 bottom-10 desktop:bottom-20 grid gap-6 px-5 tablet:px-10 desktop:grid-cols-[520px_1fr] desktop:items-end desktop:px-20">
           <div className="mh-copy"><h1 className="font-display text-[34px] tablet:text-[44px] desktop:text-[48px] leading-[1.1] text-monolith-navy">Where the mountains meet the river.</h1></div>
           <div className="mh-copy flex max-w-[380px] flex-col items-start gap-5 desktop:justify-self-end">
             <p className="text-[16px] tablet:text-[18px] leading-[1.55] text-monolith-navy/85">Private luxury villas on the Shivalik slopes of Dehradun, with lifetime premium membership of Sukham.</p>
             <Button onClick={visit}>Book a private visit</Button>
           </div>
         </div>
-        <p className="absolute bottom-3 right-5 text-[11px] text-monolith-navy/70">Artist’s impression · 3D</p>
+        <p className="absolute z-20 bottom-3 right-5 text-[11px] text-monolith-navy/70">Artist’s impression · 3D</p>
       </div>
     </section>
   );
@@ -270,7 +283,8 @@ function Closing() {
   const visit = useVisit();
   return (
     <section id="visit" className="relative overflow-hidden" style={{ background: "linear-gradient(180deg, #f3eee4 0%, #c6e0f0 100%)" }}>
-      <div id="location" className="mx-auto flex max-w-[1440px] flex-col items-center gap-8 px-5 pt-20 pb-16 desktop:pt-28 text-center">
+      <ClosingClouds />
+      <div id="location" className="relative mx-auto flex max-w-[1440px] flex-col items-center gap-8 px-5 pt-20 pb-[38vw] tablet:pb-[24vw] desktop:pt-28 desktop:pb-[14vw] text-center">
         <OutlineWord text="BOOK A VISIT" on="scroll" scrub className="w-full" width={1800} />
         <Reveal scale={0.92} y={0}><Button onClick={visit}>Book a private visit</Button></Reveal>
         <p className="text-[14px] text-monolith-navy/80">Santala Devi Road, Dehradun · RERA No. [ ] · Images are artist’s impressions</p>
@@ -285,6 +299,7 @@ export default function MonolithPage() {
       <Header />
       <main>
         <Hero />
+        <CloudSeam />
         <TwoViews />
         <Sukham />
         <Residences />
