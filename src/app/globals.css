@@ -1,26 +1,177 @@
 @import "tailwindcss";
 
+/* ── "Sky & Brass" tokens (Part D) ───────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #f8f4ec;
+  --sky-wash: #e5f1f8;
+  --linen: #d6d1c3;
+  --ink: #111921;
+  --graphite: #525960;
+  --sky-100: #cce6f6;
+  --sky: #7db2d5;
+  --sky-deep: #275981;
+  --sky-night: #112d48;
+  --brass: #c7a25b;
+  --brass-deep: #7f5c24;
+  --garnet: #923b30;
+  --nocturne-deep: #0b1e31;
+  --monolith-navy: #132f4b;
+  --monolith-sky: #c6e0f0;
+  --stone: #f3eee4;
+
+  /* Figma effect styles Shadow/sm…xl (tinted sky-night) */
+  --shadow-sm: 0 1px 2px rgba(17, 45, 72, 0.08), 0 2px 6px rgba(17, 45, 72, 0.08);
+  --shadow-md: 0 2px 4px rgba(17, 45, 72, 0.06), 0 10px 24px -10px rgba(17, 45, 72, 0.18);
+  --shadow-lg: 0 4px 8px rgba(17, 45, 72, 0.08), 0 18px 36px rgba(17, 45, 72, 0.14), 0 32px 64px -24px rgba(17, 45, 72, 0.2);
+  --shadow-xl: 0 8px 16px rgba(17, 45, 72, 0.08), 0 28px 56px rgba(17, 45, 72, 0.14), 0 56px 96px -24px rgba(17, 45, 72, 0.24);
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-sky-wash: var(--sky-wash);
+  --color-linen: var(--linen);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-sky-100: var(--sky-100);
+  --color-sky: var(--sky);
+  --color-sky-deep: var(--sky-deep);
+  --color-sky-night: var(--sky-night);
+  --color-brass: var(--brass);
+  --color-brass-deep: var(--brass-deep);
+  --color-garnet: var(--garnet);
+  --color-nocturne-deep: var(--nocturne-deep);
+  --color-monolith-navy: var(--monolith-navy);
+  --color-monolith-sky: var(--monolith-sky);
+  --color-stone: var(--stone);
+  --font-sans: var(--font-josefin), system-ui, sans-serif;
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Breakpoints: mobile ≤ 599 · tablet 600–1023 · desktop ≥ 1024 (+ wide for 1440 caps) */
+@theme {
+  --breakpoint-tablet: 600px;
+  --breakpoint-desktop: 1024px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-josefin), system-ui, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Focus ring: 2 px offset ring (Part G) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--sky-deep);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+.on-dark :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--brass);
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.font-display {
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-weight: 700;
+}
+
+/* Split helpers: GSAP SplitText line masks */
+.split-line-mask {
+  overflow: clip;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+/* Hidden until JS animates it (only when motion is allowed and JS ran) */
+html.js-motion [data-reveal] {
+  opacity: 0;
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── shared keyframes ─────────────────────────────────────── */
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+@keyframes window-glow {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
+}
+@keyframes ring-pulse {
+  from { transform: scale(0.7); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+@keyframes wheel-dot {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+@keyframes float-y {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(4px); }
+}
+@keyframes bob {
+  0% { transform: translateY(-10px) rotate(-1.5deg); }
+  100% { transform: translateY(10px) rotate(1.5deg); }
+}
+@keyframes island-shadow {
+  0% { transform: scale(0.82); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes drift {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(110%); }
+}
+@keyframes clay-idle {
+  from { transform: rotateX(10deg); }
+  to { transform: rotateX(6deg); }
 }
